@@ -1,0 +1,5 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+const out = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+mkdirSync(out, { recursive: true });
+const entry = "import { readdirSync, readFileSync, writeFileSync } from \"node:fs\";\nconst inDir = process.env.MAKEFUN_INPUT_DIR || \"/input\";\nconst outDir = process.env.MAKEFUN_OUTPUT_DIR || \"/output\";\nconst name = readdirSync(inDir).find((f) => f.endsWith(\".in\")) || readdirSync(inDir)[0];\nconst text = readFileSync(`${inDir}/${name}`, \"latin1\");\nconst lines = text.split(\"\\n\");\nwhile (lines.length && lines[lines.length - 1] === \"\") lines.pop();\nconst seen = new Set();\nconst out = [];\nfor (let i = 0; i < lines.length; i++) {\n  const line = lines[i].endsWith(\"\\r\") ? lines[i].slice(0, -1) : lines[i];\n  if (i === 0) { seen.add(line); out.push(line); continue; }\n  if (!seen.has(line)) { seen.add(line); out.push(line); }\n}\nwriteFileSync(`${outDir}/${name.replace(/\\.in$/, \".out\")}`, out.join(\"\\n\") + (out.length ? \"\\n\" : \"\"), \"latin1\");\n";
+writeFileSync(out + "/entry.txt", entry + "\n");
